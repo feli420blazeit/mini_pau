@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no">
 <title>Mini Paula</title>
 <meta name="robots" content="noindex">
 <link rel="apple-touch-icon" href="icono.png">
@@ -11,8 +11,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap">
 <style>
 :root{--ink:#3a2350;--pink:#f39ac7;--deep:#d967a4;--pale:#fbe3ea;--lila:#b98fd6}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0}
+*{box-sizing:border-box;min-width:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overscroll-behavior:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{background:#e07fb5;color:var(--ink);font:400 17px/1.3 "Pixelify Sans",ui-monospace,monospace;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -46,6 +46,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #opts{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
 #opts button{min-height:78px;border-radius:10px;background:#fff;box-shadow:0 0 0 3px var(--ink);padding:6px;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 #opts .on{background:#e3c8f4}#opts p{grid-column:1/-1;margin:4px 2px 8px;font-size:19px;line-height:1.4;user-select:text}
+@media(max-height:460px){#scr{min-height:120px}#dock button{height:44px!important}}
 @media(max-height:640px){#dock button{height:50px}.ic{height:20px}#toy{gap:5px;padding-block:6px}}
 
 #dress{background:var(--pale);border-radius:12px;box-shadow:0 0 0 3px var(--ink);padding:8px 0 8px;display:flex;flex-direction:column;gap:7px;height:47%;flex:none}
@@ -346,6 +347,13 @@ const LOOKS={
 const MLOOK={feliz:['kawaii','frutilla','pastel'],drama:['escocesa','vampira','lolita','novia'],inspi:['estudio','newwave'],energia:['mezcla','gatita','newwave'],cansada:['pijama'],regalona:['mantita','pastel']};
 
 return{doll,LOOKS,MLOOK,TOPS,BOTS,DRES,OUTR,LEGS,SHOE,HEAD,NECK,GLAS,EXTR,HAIR,BANG,HMOD,HC,LINR,DECA,PIER,BLU,IRIS,C,CK}})();
+/* que la pantalla no se quede con zoom en el iPhone */
+for(const n of['gesturestart','gesturechange'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false});
+let zT=0,zX=0,zY=0;document.addEventListener('touchstart',e=>{zX=e.touches[0].clientX;zY=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',e=>{const t=e.changedTouches[0];if(Math.hypot(t.clientX-zX,t.clientY-zY)>10){zT=0;return}const n=Date.now(),d=n-zT;zT=n;if(d>400||!e.cancelable||e.target.closest('input'))return;e.preventDefault();e.target.closest('button')?.click()},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+document.addEventListener('focusout',()=>setTimeout(()=>scrollTo(0,0),60));
 const $=q=>document.querySelector(q),cv=$('#c'),g=cv.getContext('2d'),W=720;let H=800;
 const R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
